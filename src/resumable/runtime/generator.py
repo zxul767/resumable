@@ -212,6 +212,12 @@ class Generator(Resumable):
             self.index = None  # mark as done without raising exception
             raise StopIteration()
 
+        except StopIteration as error:
+            # raised inside the body (e.g., `next` on an exhausted generator);
+            # letting it through would look like this generator finished (PEP 479)
+            self.index = None
+            raise RuntimeError(f"generator {self.name} raised StopIteration") from error
+
         raise RuntimeError(
             "Unreachable state: resumable function did not yield or finish"
         )
