@@ -60,6 +60,7 @@ Identifiers may end with one trailing `?` or `!`.
 - `next(generator_instance)`:
   - returns next yielded value
   - raises host `StopIteration` on exhaustion (`StopIteration.value` carries generator return value when present)
+  - inside a `gen` body, an uncaught `StopIteration` becomes a runtime error instead of ending that generator (as in Python's PEP 479)
 - `collect(generator_instance)`:
   - drains generator
   - returns yielded values

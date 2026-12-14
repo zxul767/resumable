@@ -277,6 +277,28 @@ def test_resume_after_done_raises_stop_iteration() -> None:
         instance.resume(state.global_env, state.context)
 
 
+def test_stop_iteration_inside_body_does_not_end_generator_silently() -> None:
+    source = """
+    gen one() {
+      yield 1;
+    }
+
+    gen outer() {
+      var inner = one();
+      yield next(inner);
+      yield next(inner);
+      yield 99;
+    }
+    """
+    state = run(source)
+
+    instance = instantiate_generator(state, "outer", {})
+    with pytest.raises(RuntimeError, match=r"(?i)stopiteration"):
+        collect_values(instance, state.global_env, state.context)
+    with pytest.raises(StopIteration):
+        instance.resume(state.global_env, state.context)
+
+
 # ===== Statement Semantics In Generators =====
 def test_if_else_executes_both_branches() -> None:
     source = """
